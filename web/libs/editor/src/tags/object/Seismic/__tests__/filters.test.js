@@ -1,4 +1,5 @@
 import {
+  applicableFilter,
   describeFilter,
   designSections,
   filterAll,
@@ -108,5 +109,23 @@ describe("Seismic filters", () => {
     expect(out).toHaveLength(data.length);
     for (let tr = 0; tr < nTraces; tr++) expect(Math.abs(out[tr * nSamples + 250])).toBeLessThan(1.2);
     expect(data[0]).toBeCloseTo(1, 6); // input untouched
+  });
+});
+
+describe("applicableFilter", () => {
+  it("drops a notch at or above Nyquist and says so", () => {
+    const f = normalizeFilter({ notch: 50, harmonics: true });
+    const at100Hz = applicableFilter(f, 10); // Nyquist 50 Hz
+    expect(at100Hz.filter.notch).toBe(0);
+    expect(isFilterActive(at100Hz.filter)).toBe(false);
+    expect(at100Hz.skipped).toMatch(/50 Hz notch not applied/);
+    expect(validateFilter(at100Hz.filter, 10)).toBeNull();
+  });
+
+  it("keeps a notch below Nyquist", () => {
+    const f = normalizeFilter({ notch: 50, harmonics: true });
+    const at2kHz = applicableFilter(f, 0.5);
+    expect(at2kHz.filter).toEqual(f);
+    expect(at2kHz.skipped).toBeNull();
   });
 });

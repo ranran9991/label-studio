@@ -490,6 +490,12 @@ export function niceTicks(min, max, approxCount) {
   return ticks;
 }
 
+/** Label for an axis tick: as many decimals as the tick spacing needs, so neighbouring labels never repeat. */
+export function formatTick(v, step) {
+  const decimals = step > 0 ? Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9))) : 0;
+  return v.toFixed(decimals);
+}
+
 export function formatNumber(v) {
   if (Math.abs(v) >= 1000 || Number.isInteger(v)) return String(Math.round(v));
   return v.toFixed(Math.abs(v) < 10 ? 2 : 1);

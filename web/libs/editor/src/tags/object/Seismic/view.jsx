@@ -3,7 +3,7 @@ import { observer } from "mobx-react";
 import { isAlive } from "mobx-state-tree";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FILTER_TYPES, describeFilter, formatHz, isFilterActive } from "./filters";
-import { drawDensity, formatNumber, makeTransform, niceTicks, parseColor, rasterWiggles } from "./render";
+import { drawDensity, formatNumber, formatTick, makeTransform, niceTicks, parseColor, rasterWiggles } from "./render";
 import { MAX_PLOT_HEIGHT, MIN_PLOT_HEIGHT } from "./model";
 import styles from "./Seismic.module.css";
 
@@ -207,9 +207,10 @@ function drawAll(canvas, item, size, margins) {
 
   // time axis
   const seconds = item.timeunit === "s";
+  const timeStep = timeTicks.length > 1 ? timeTicks[1] - timeTicks[0] : 1;
   for (const t of timeTicks) {
     const p = tf.timeToPx(t);
-    const label = seconds ? formatNumber(t / 1000) : formatNumber(t);
+    const label = seconds ? formatTick(t / 1000, timeStep / 1000) : formatTick(t, timeStep);
     ctx.beginPath();
     if (tf.vertical) {
       const y = Math.round(margins.top + p) + 0.5;
@@ -607,12 +608,19 @@ const FilterPanel = observer(({ item }) => {
   const nyquist = item.seis ? 500 / item.seis.dt : null;
   const usesLow = f.type === "highpass" || f.type === "bandpass";
   const usesHigh = f.type === "lowpass" || f.type === "bandpass";
-  const active = isFilterActive(f);
+  const { filter: applied, skipped } = item.appliedFilter;
+  const active = isFilterActive(applied);
   let status;
   if (item.filterError && active) status = <span className={styles.filterError}>{item.filterError}</span>;
   else if (item.filtering) status = `Filtering… ${Math.round(item.filterProgress * 100)}%`;
-  else if (active) status = `Applied to all ${item.seis?.nTraces ?? ""} traces: ${describeFilter(f)}`;
+  else if (active) status = `Applied to all ${item.seis?.nTraces ?? ""} traces: ${describeFilter(applied)}`;
   else status = "No filter: raw traces";
+  if (skipped)
+    status = (
+      <>
+        {status} · {skipped}
+      </>
+    );
   return (
     <div className={styles.filterPanel} id={`seismic-filters-${item.name}`} data-testid="seismic-filter-panel">
       <label className={styles.field}>
@@ -833,7 +841,7 @@ const Toolbar = observer(({ item }) => {
           title="Trace filters applied to all traces (band-pass, notch, detrend)"
           onClick={() => item.toggleFilterPanel()}
         >
-          {item.filterActive ? `Filter: ${describeFilter(item.viewFilter).split(" · ")[0]}` : "Filters"}
+          {item.filterActive ? `Filter: ${filterButtonLabel(item.appliedFilter.filter)}` : "Filters"}
           {item.filterError && isFilterActive(item.viewFilter) ? " ⚠" : ""}
           {item.showFilterPanel ? " ▴" : " ▾"}
         </Button>
@@ -875,6 +883,12 @@ const Toolbar = observer(({ item }) => {
     </div>
   );
 });
+
+/** Short name of the main active filter for the toolbar: the band filter, else the notch, else the detrend. */
+function filterButtonLabel(f) {
+  const parts = describeFilter(f).split(" · ");
+  return parts.find((p) => p !== "demean" && p !== "detrend") ?? parts[0];
+}
 
 /** Stretch / compress one axis: "time" or "traces". */
 const StretchButtons = observer(({ item, axis }) => {
@@ -1105,7 +1119,7 @@ const StatusBar = observer(({ item }) => {
     );
   }
   if (item.filtering) hint = `Filtering ${Math.round(item.filterProgress * 100)}%… · ${hint}`;
-  else if (item.filterActive) hint = `Filter: ${describeFilter(item.viewFilter)} · ${hint}`;
+  else if (item.filterActive) hint = `Filter: ${describeFilter(item.appliedFilter.filter)} · ${hint}`;
   return (
     <div className={styles.status}>
       <span className={styles.hint}>{hint}</span>

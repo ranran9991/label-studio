@@ -45,6 +45,25 @@ export function isFilterActive(f) {
   return !!f && (f.detrend !== "none" || f.type !== "none" || f.notch > 0);
 }
 
+/** Highest notch frequency that is applied, as a fraction of Nyquist (notches above it have no effect). */
+const NOTCH_LIMIT = 0.98;
+
+/**
+ * Settings as they apply at a sampling interval: a notch at or above the Nyquist frequency is dropped (it would
+ * have no effect, e.g. the default 50 Hz notch on 100 Hz data). Returns { filter, skipped } where skipped describes
+ * the dropped notch, or null.
+ */
+export function applicableFilter(f, dtMs) {
+  const nyquist = 500 / dtMs;
+  if (f.notch > 0 && f.notch >= nyquist * NOTCH_LIMIT) {
+    return {
+      filter: { ...f, notch: 0 },
+      skipped: `${f.notch} Hz notch not applied: at or above the Nyquist frequency (${formatHz(nyquist)} Hz)`,
+    };
+  }
+  return { filter: f, skipped: null };
+}
+
 /** Problems with the settings for a sampling interval, or null. */
 export function validateFilter(f, dtMs) {
   if (!isFilterActive(f)) return null;
@@ -144,7 +163,7 @@ export function designSections(f, fs) {
   if (f.notch > 0) {
     const nyquist = fs / 2;
     const count = f.harmonics ? 10 : 1;
-    for (let h = 1; h <= count && f.notch * h < nyquist * 0.98; h++) {
+    for (let h = 1; h <= count && f.notch * h < nyquist * NOTCH_LIMIT; h++) {
       sections.push(biquad("notch", f.notch * h, fs, 30)); // -3 dB width ≈ f0 / 30
     }
   }

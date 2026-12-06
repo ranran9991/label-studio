@@ -5,7 +5,14 @@ import ProcessAttrsMixin from "../../../mixins/ProcessAttrs";
 import { parseValue } from "../../../utils/data";
 import ObjectBase from "../Base";
 import { loadSeismicData } from "./data";
-import { DEFAULT_FILTER, filterAll, isFilterActive, normalizeFilter, validateFilter } from "./filters";
+import {
+  applicableFilter,
+  DEFAULT_FILTER,
+  filterAll,
+  isFilterActive,
+  normalizeFilter,
+  validateFilter,
+} from "./filters";
 import { buildPyramid, processData, snapTime } from "./render";
 
 /**
@@ -221,8 +228,13 @@ const Model = types
       return self.viewFilterPanel;
     },
 
+    /** The chosen filter as it applies to this record's sampling ({ filter, skipped }; see applicableFilter). */
+    get appliedFilter() {
+      return self.seis ? applicableFilter(self.viewFilter, self.seis.dt) : { filter: self.viewFilter, skipped: null };
+    },
+
     get filterActive() {
-      return isFilterActive(self.viewFilter) && !self.filterError;
+      return isFilterActive(self.appliedFilter.filter) && !self.filterError;
     },
 
     /** Samples used for snapping and amplitude readout: what is on screen (filtered when a filter is on). */
@@ -427,7 +439,7 @@ const Model = types
       if (self._filterRun) self._filterRun.cancelled = true;
       self._filterRun = null;
       if (!self.seis) return;
-      const settings = self.viewFilter;
+      const settings = self.appliedFilter.filter;
       self.filterError = validateFilter(settings, self.seis.dt);
       if (!isFilterActive(settings) || self.filterError) {
         self.filtering = false;
