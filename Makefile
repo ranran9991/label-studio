@@ -100,3 +100,20 @@ configure-hooks:
 # Generate swagger.json
 generate-swagger:
 	DJANGO_DB=sqlite LOG_DIR=tmp DEBUG=true LOG_LEVEL=DEBUG DJANGO_SETTINGS_MODULE=core.settings.label_studio uv run python label_studio/manage.py generate_swagger swagger.json
+
+# --- SEG-Y fork helpers ---------------------------------------------------
+PY ?= $(if $(wildcard $(CURDIR)/.venv/bin/python),$(CURDIR)/.venv/bin/python,uv run python)
+BUN ?= $(shell command -v bun 2>/dev/null || echo $(HOME)/.bun/bin/bun)
+
+# Rebuild the frontend and refresh Django static files (manifest.json is read at server start: restart afterwards)
+segy-rebuild:
+	cd web && PATH=$(dir $(BUN)):$$PATH $(BUN) run build
+	$(PY) label_studio/manage.py collectstatic --noinput
+
+# Run a local server with the fork (data kept in ./.ls-data)
+segy-serve:
+	SEGY_DIRECTORY_ROOT=$${SEGY_DIRECTORY_ROOT:-$(HOME)} LOCAL_FILES_SERVING_ENABLED=$${LOCAL_FILES_SERVING_ENABLED:-true} LOCAL_FILES_DOCUMENT_ROOT=$${LOCAL_FILES_DOCUMENT_ROOT:-$(HOME)} LABEL_STUDIO_BASE_DATA_DIR=$(CURDIR)/.ls-data COLLECT_ANALYTICS=false $(PY) -m label_studio.server start --no-browser --port 8090
+
+# Write demo SEG-Y files: shot gathers, an earthquake record and a directory of sequential files
+segy-demo:
+	$(PY) label_studio/manage.py make_segy_demo $(CURDIR)/demo_shots.sgy --series $(CURDIR)/demo_series

@@ -28,6 +28,7 @@ const resultTypes = [
   "ellipselabels",
   "timeserieslabels",
   "timelinelabels",
+  "seismiclabels",
   "choices",
   "datetime",
   "number",
@@ -64,6 +65,7 @@ const resultValues = {
   brushlabels: types.maybe(types.array(types.string)),
   timeserieslabels: types.maybe(types.array(types.string)),
   timelinelabels: types.maybe(types.array(types.string)), // new one
+  seismiclabels: types.maybe(types.array(types.string)),
   bitmasklabels: types.maybe(types.array(types.string)),
   videovectorlabels: types.maybe(types.array(types.string)),
   taxonomy: types.frozen(), // array of arrays of strings

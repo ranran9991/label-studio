@@ -85,3 +85,9 @@ CLAUDE.local.md
 web/libs/editor/tests/coverage
 web/coverage-chunks
 .cache
+.ls-data/
+# SEG-Y fork: generated demo data
+/demo_*.sgy
+/demo_*.json
+/demo_series/
+/demo_storage/

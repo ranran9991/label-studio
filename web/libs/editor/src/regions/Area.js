@@ -14,6 +14,7 @@ import { RichTextRegionModel } from "./RichTextRegion";
 import { BrushRegionModel } from "./BrushRegion";
 import { TimelineRegionModel } from "./TimelineRegion";
 import { TimeSeriesRegionModel } from "./TimeSeriesRegion";
+import { SeismicRegionModel } from "./SeismicRegion";
 import { ParagraphsRegionModel } from "./ParagraphsRegion";
 import { VideoRectangleRegionModel } from "./VideoRectangleRegion";
 import { isVideoVectorRegionValue, VideoVectorRegionModel } from "./VideoVectorRegion";
@@ -94,6 +95,7 @@ const Area = types.union(
   ParagraphsRegionModel,
   TimelineRegionModel,
   TimeSeriesRegionModel,
+  SeismicRegionModel,
   RectRegionModel,
   RichTextRegionModel,
   KeyPointRegionModel,

@@ -83,6 +83,7 @@ const Model = types
         "HyperTextLabels",
         "TimelineLabels",
         "TimeSeriesLabels",
+        "SeismicLabels",
         "ParagraphLabels",
         "BitmaskLabels",
         "VectorLabels",

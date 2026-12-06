@@ -62,6 +62,7 @@ export const renderers: Record<string, RendererType> = {
   brushlabels: LabelsRenderer,
   hypertextlabels: LabelsRenderer,
   timeserieslabels: LabelsRenderer,
+  seismiclabels: LabelsRenderer,
   paragraphlabels: LabelsRenderer,
   timelinelabels: LabelsRenderer,
   bitmasklabels: LabelsRenderer,

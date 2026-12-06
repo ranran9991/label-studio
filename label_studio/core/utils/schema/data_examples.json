@@ -23,6 +23,7 @@
     },
     "$videoHack": "<video src='<HOSTNAME>/static/samples/opossum_snow.mp4' width=100% controls>",
     "Video": "<HOSTNAME>/static/samples/opossum_snow.mp4",
+    "Seismic": "<HOSTNAME>/samples/seismic",
     "Labels": [
       { "value": "DynamicLabel1", "background": "#ff0000" },
       { "value": "DynamicLabel2", "background": "#0000ff" }
@@ -118,6 +119,7 @@
     },
     "$videoHack": "<video src='static/samples/opossum_snow.mp4' width=100% controls>",
     "Video": "<HOSTNAME>/static/samples/opossum_snow.mp4",
+    "Seismic": "<HOSTNAME>/samples/seismic",
     "$longText": "Sample: This is a sample text for long text task. It can be used for text classification, named entity recognition, etc.",
     "$pdf": "<embed src='<HOSTNAME>/static/samples/sample.pdf' width='100%' height='600px'/>",
     "$website": "<iframe src='https://labelstud.io' width='100%' height='600px'/>",

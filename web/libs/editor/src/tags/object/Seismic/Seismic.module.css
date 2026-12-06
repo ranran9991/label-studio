@@ -1,0 +1,268 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-neutral-border, #e1ded5);
+  border-radius: 6px;
+  background: var(--color-neutral-background, #fff);
+  outline: none;
+  margin-bottom: 8px;
+  user-select: none;
+  font-size: 12px;
+  color: var(--color-neutral-content, #1f1f1f);
+}
+
+.root:focus-visible,
+.root:focus-within {
+  border-color: var(--color-primary-border, #9db4ff);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-neutral-border, #e1ded5);
+  background: var(--color-neutral-surface, #fafaf9);
+  border-radius: 6px 6px 0 0;
+}
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.groupLabel {
+  color: var(--color-neutral-content-subtler, #8a8a8a);
+  margin-right: 4px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--color-neutral-border, #d9d9d9);
+  background: var(--color-neutral-background, #fff);
+  color: inherit;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-primary-border, #9db4ff);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.active {
+  background: var(--color-primary-emphasis-subtle, #e8eeff);
+  border-color: var(--color-primary-border, #617ada);
+  color: var(--color-primary-content, #1d3aa8);
+  font-weight: 600;
+}
+
+.select {
+  height: 26px;
+  border: 1px solid var(--color-neutral-border, #d9d9d9);
+  border-radius: 4px;
+  background: var(--color-neutral-background, #fff);
+  color: inherit;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+.gainValue {
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  color: var(--color-neutral-content-subtle, #555);
+}
+
+.events {
+  position: absolute;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-neutral-content-subtler, #8a8a8a);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.error {
+  color: var(--color-negative-content, #c4321a);
+  padding: 16px;
+  text-align: center;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--color-neutral-border, #e1ded5);
+  color: var(--color-neutral-content-subtler, #6b6b6b);
+  font-variant-numeric: tabular-nums;
+  min-height: 24px;
+  align-items: center;
+}
+
+.hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.readout {
+  white-space: nowrap;
+}
+
+.readout b {
+  color: var(--color-neutral-content, #1f1f1f);
+  font-weight: 600;
+}
+
+.regionLabel {
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 3px;
+}
+
+.filterPanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-neutral-border, #e1ded5);
+  background: var(--color-neutral-surface, #fafaf9);
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-neutral-content-subtler, #6b6b6b);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.number {
+  width: 64px;
+  height: 26px;
+  border: 1px solid var(--color-neutral-border, #d9d9d9);
+  border-radius: 4px;
+  background: var(--color-neutral-background, #fff);
+  color: var(--color-neutral-content, #1f1f1f);
+  font-size: 12px;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.number:disabled {
+  opacity: 0.45;
+}
+
+.unit {
+  margin-left: -2px;
+}
+
+.filterStatus {
+  color: var(--color-neutral-content-subtler, #6b6b6b);
+  font-variant-numeric: tabular-nums;
+}
+
+.filterError {
+  color: var(--color-negative-content, #c4321a);
+}
+
+/* strips over the axis rulers: drag to stretch that axis */
+.axisHandle {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+
+.axisHandle:hover {
+  background: rgba(22, 119, 255, 0.08);
+}
+
+.axisHandleY {
+  cursor: ns-resize;
+}
+
+.axisHandleX {
+  cursor: ew-resize;
+}
+
+/* bottom edge of the plot: drag to change the plot height */
+.heightHandle {
+  height: 7px;
+  margin-top: -3px;
+  position: relative;
+  z-index: 1;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.heightHandle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 36px;
+  height: 3px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: var(--color-neutral-border, #d0cdc4);
+}
+
+.heightHandle:hover::after,
+.heightHandle:active::after {
+  background: var(--color-primary-border, #617ada);
+}
+
+.heightHandle:focus-visible {
+  outline: 2px solid var(--color-primary-border, #617ada);
+  outline-offset: -2px;
+}

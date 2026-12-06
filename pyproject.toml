@@ -69,6 +69,7 @@ dependencies = [
     "tldextract (>=5.1.3)",
     "uuid-utils (>=0.11.0,<1.0.0)",
     "label-studio-sdk",
+    "segyio>=1.9.15",
 ]
 
 [tool.uv.sources]

@@ -34,6 +34,7 @@ const supportedExtensions = {
   html: ["html", "htm", "xml"],
   pdf: ["pdf"],
   structuredData: ["csv", "tsv", "json"],
+  seismic: ["sgy", "segy"],
 };
 const allSupportedExtensions = flatten(Object.values(supportedExtensions));
 
@@ -137,6 +138,132 @@ const ErrorMessage = ({ error }) => {
   );
 };
 
+const formatTimestamp = (iso) => (iso ? iso.replace("T", " ").replace(/\.\d+$/, "") : "");
+
+/**
+ * SEG-Y fork: import a server-side directory of sequential SEG-Y files named YYMMDDHHMMSS.SGY.
+ * "Scan" previews the directory; the modal's Import button creates the tasks (see useImportPage).
+ */
+const SegyDirectoryImport = ({ project, segyDirectory, setSegyDirectory }) => {
+  const api = useAPI();
+  const isSeismic = /<Seismic\b/i.test(project?.label_config ?? "");
+  const [open, setOpen] = useState(Boolean(segyDirectory) || isSeismic);
+  // the project (and its config) may arrive after the first render
+  useEffect(() => {
+    if (isSeismic) setOpen(true);
+  }, [isSeismic]);
+  const [path, setPath] = useState(segyDirectory?.path ?? "");
+  const [filesPerTask, setFilesPerTask] = useState(segyDirectory?.files_per_task ?? "");
+  const [scanning, setScanning] = useState(false);
+  const [error, setError] = useState(null);
+  const preview = segyDirectory?.preview;
+
+  const scan = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (!path.trim()) return;
+      setScanning(true);
+      setError(null);
+      const body = { path: path.trim(), commit: false };
+      if (filesPerTask) body.files_per_task = Number(filesPerTask);
+      const res = await api.callApi("segyImportDirectory", {
+        params: { pk: project.id },
+        body,
+        errorFilter: () => true,
+      });
+      setScanning(false);
+      if (!res || res.$meta?.ok === false || res.error) {
+        setSegyDirectory(null);
+        setError(res?.response?.detail ?? res?.error ?? "Unable to scan the directory");
+        return;
+      }
+      setSegyDirectory({ path: body.path, files_per_task: body.files_per_task, preview: res });
+    },
+    [api, project?.id, path, filesPerTask, setSegyDirectory],
+  );
+
+  if (!open) {
+    return (
+      <button type="button" className="text-primary-content hover:underline text-left" onClick={() => setOpen(true)}>
+        Import a directory of SEG-Y files from the server…
+      </button>
+    );
+  }
+
+  return (
+    <section className="flex flex-col gap-tight" data-testid="segy-directory-import">
+      <form className="flex gap-base items-stretch flex-wrap" onSubmit={scan}>
+        <Input
+          placeholder="SEG-Y directory on the server, e.g. /data/run1"
+          name="segy_directory"
+          value={path}
+          onChange={(e) => {
+            setPath(e.target.value);
+            if (segyDirectory) setSegyDirectory(null);
+          }}
+          rawClassName="h-[40px]"
+          style={{ width: 520, maxWidth: "100%" }}
+        />
+        <Input
+          type="number"
+          min="1"
+          placeholder="Files per task"
+          title="Consecutive files stitched into one task (default: filesPerTask of the labeling config, or 1)"
+          name="files_per_task"
+          value={filesPerTask}
+          onChange={(e) => {
+            setFilesPerTask(e.target.value);
+            if (segyDirectory) setSegyDirectory(null);
+          }}
+          rawClassName="h-[40px]"
+          style={{ width: 140 }}
+        />
+        <Button variant="primary" look="outlined" type="submit" waiting={scanning} aria-label="Scan SEG-Y directory">
+          Scan directory
+        </Button>
+      </form>
+      <Typography size="small" className="text-neutral-content-subtler">
+        Files named YYMMDDHHMMSS.SGY are ordered by time; consecutive files without gaps are stitched into continuous
+        records.
+      </Typography>
+      {error && (
+        <Typography size="small" className="text-negative-content">
+          {error}
+        </Typography>
+      )}
+      {preview && (
+        <div className="rounded-small border border-neutral-border bg-neutral-surface p-base flex flex-col gap-tight">
+          <Typography size="small">
+            <b>{preview.file_count}</b> files · {preview.n_traces} traces · {1000 / preview.dt_ms} Hz ·{" "}
+            {preview.total_seconds} s in <b>{preview.segments.length}</b> continuous segment
+            {preview.segments.length === 1 ? "" : "s"} → <b>{preview.task_count}</b> tasks ({preview.files_per_task}{" "}
+            file{preview.files_per_task === 1 ? "" : "s"} per task). Click <b>Import</b> to create them.
+          </Typography>
+          <ul className="list-disc ml-base text-sm">
+            {preview.segments.slice(0, 8).map((seg) => (
+              <li key={seg.first_file}>
+                {formatTimestamp(seg.start)} → {formatTimestamp(seg.end)} · {seg.file_count} files ({seg.first_file}
+                {seg.file_count > 1 ? ` … ${seg.last_file}` : ""})
+              </li>
+            ))}
+            {preview.segments.length > 8 && <li>… {preview.segments.length - 8} more segments</li>}
+          </ul>
+          {preview.skipped.length > 0 && (
+            <Typography size="small" className="text-warning-content">
+              Skipped {preview.skipped.length}:{" "}
+              {preview.skipped
+                .slice(0, 5)
+                .map((s) => `${s.name} (${s.reason})`)
+                .join(", ")}
+              {preview.skipped.length > 5 ? ", …" : ""}
+            </Typography>
+          )}
+        </div>
+      )}
+    </section>
+  );
+};
+
 export const ImportPage = ({
   project,
   sample,
@@ -149,6 +276,8 @@ export const ImportPage = ({
   csvHandling,
   setCsvHandling,
   addColumns,
+  segyDirectory,
+  setSegyDirectory,
 }) => {
   const [error, setError] = useState();
   const [newlyUploadedFiles, setNewlyUploadedFiles] = useState(new Set());
@@ -405,6 +534,12 @@ export const ImportPage = ({
         </div>
       </header>
 
+      {setSegyDirectory && (
+        <div className="px-[32px] pb-base">
+          <SegyDirectoryImport project={project} segyDirectory={segyDirectory} setSegyDirectory={setSegyDirectory} />
+        </div>
+      )}
+
       <ErrorMessage error={error} />
 
       <main>
@@ -453,6 +588,8 @@ export const ImportPage = ({
                       <dd>{supportedExtensions.text.join(", ")}</dd>
                       <dt>Structured data</dt>
                       <dd>{supportedExtensions.structuredData.join(", ")}</dd>
+                      <dt>Seismic (SEG-Y)</dt>
+                      <dd>{supportedExtensions.seismic.join(", ")}</dd>
                       <dt>PDF</dt>
                       <dd>{supportedExtensions.pdf.join(", ")}</dd>
                     </dl>

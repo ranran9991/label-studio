@@ -68,6 +68,22 @@ const NodeViews: Record<string, NodeViewProps> = {
     icon: LineChartOutlined,
   },
 
+  SeismicRegionModel: {
+    name: "Seismic",
+    icon: LineChartOutlined,
+    getContent: (node: any) => {
+      const style = { color: "#5a5a5a" };
+      if (node.kind === "pick") return <span style={style}>trace {node.trace} · {node.time?.toFixed(1)} ms</span>;
+      if (node.kind === "box")
+        return (
+          <span style={style}>
+            traces {Math.min(node.trace_start, node.trace_end)}–{Math.max(node.trace_start, node.trace_end)}
+          </span>
+        );
+      return <span style={style}>{node.picks?.length ?? 0} picks</span>;
+    },
+  },
+
   TextAreaRegionModel: {
     name: "Input",
     icon: MessageOutlined,

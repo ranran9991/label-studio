@@ -13,6 +13,7 @@ import { LabelsModel } from "./Labels/Labels";
 import { ParagraphLabelsModel } from "./ParagraphLabels";
 import { TimeSeriesLabelsModel } from "./TimeSeriesLabels";
 import { TimelineLabelsModel } from "./TimelineLabels";
+import { SeismicLabelsModel } from "./SeismicLabels";
 import { VideoRectangleModel } from "./VideoRectangle";
 import { VideoVectorModel } from "./VideoVector";
 import { VideoVectorLabelsModel } from "./VideoVectorLabels";
@@ -53,6 +54,7 @@ export {
   BitmaskModel,
   TimeSeriesLabelsModel,
   TimelineLabelsModel,
+  SeismicLabelsModel,
   VideoRectangleModel,
   BrushLabelsModel,
   BrushModel,

@@ -18,6 +18,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.functional import cached_property
 from rest_framework.exceptions import ValidationError
+from segy.importer import is_segy_filename, tasks_from_segy
 
 logger = logging.getLogger(__name__)
 
@@ -262,6 +263,10 @@ class FileUpload(models.Model):
             elif file_format == '.json':
                 tasks = self.read_tasks_list_from_json()
 
+            # SEG-Y seismic files are split into one task per gather
+            elif is_segy_filename(self.filepath):
+                tasks = tasks_from_segy(self)
+
             # otherwise - only one object tag should be presented in label config
             elif not self.project.one_object_in_label_config:
                 raise ValidationError(
@@ -298,6 +303,8 @@ class FileUpload(models.Model):
                     tasks = self.read_tasks_list_from_tsv()
                 elif file_format == '.txt' and file_as_tasks_list:
                     tasks = self.read_tasks_list_from_txt()
+                elif is_segy_filename(self.filepath):
+                    tasks = tasks_from_segy(self)
                 elif not self.project.one_object_in_label_config:
                     raise ValidationError(
                         'Your label config has more than one data key and direct file upload supports only '

@@ -3374,5 +3374,235 @@
       "Style",
       "View"
     ]
+  },
+  "Seismic": {
+    "name": "Seismic",
+    "description": "Displays seismic waveforms (SEG-Y gathers) as wiggles and/or variable density for picking arrivals, horizons and event boxes with SeismicLabels.",
+    "attrs": {
+      "name": {
+        "name": "name",
+        "description": "Name of the element",
+        "type": "string",
+        "required": true
+      },
+      "value": {
+        "name": "value",
+        "description": "Data field with the SEG-Y endpoint URL, raw SEG-Y URL or JSON traces",
+        "type": "string",
+        "required": true
+      },
+      "height": {
+        "name": "height",
+        "description": "Height of the plot in pixels",
+        "type": "string",
+        "required": false,
+        "default": "560"
+      },
+      "orientation": {
+        "name": "orientation",
+        "description": "Time axis direction",
+        "type": ["vertical", "horizontal"],
+        "required": false,
+        "default": "vertical"
+      },
+      "display": {
+        "name": "display",
+        "description": "Rendering mode",
+        "type": ["auto", "wiggle", "density", "both"],
+        "required": false,
+        "default": "auto"
+      },
+      "colormap": {
+        "name": "colormap",
+        "description": "Colormap for density display",
+        "type": ["gray", "seismic", "redblue", "viridis"],
+        "required": false,
+        "default": "gray"
+      },
+      "normalize": {
+        "name": "normalize",
+        "description": "Amplitude normalization",
+        "type": ["trace", "global", "none"],
+        "required": false,
+        "default": "trace"
+      },
+      "agc": {
+        "name": "agc",
+        "description": "AGC window in ms (0 = off)",
+        "type": "number",
+        "required": false,
+        "default": 0
+      },
+      "clip": {
+        "name": "clip",
+        "description": "Amplitude clipping percentile",
+        "type": "number",
+        "required": false,
+        "default": 99
+      },
+      "gain": {
+        "name": "gain",
+        "description": "Initial display gain",
+        "type": "number",
+        "required": false,
+        "default": 1
+      },
+      "snap": {
+        "name": "snap",
+        "description": "Snap picks to a waveform feature",
+        "type": ["none", "peak", "trough", "zero", "energy"],
+        "required": false,
+        "default": "none"
+      },
+      "snapWindow": {
+        "name": "snapWindow",
+        "description": "Snap search half-window in ms",
+        "type": "number",
+        "required": false,
+        "default": 10
+      },
+      "headerKey": {
+        "name": "headerKey",
+        "description": "Trace header shown on the trace axis (cdp, offset, field_record, ...); defaults to CDP when it varies",
+        "type": "string",
+        "required": false
+      },
+      "timeUnit": {
+        "name": "timeUnit",
+        "description": "Unit used to display times (results are always stored in ms)",
+        "type": ["ms", "s"],
+        "required": false,
+        "default": "ms"
+      },
+      "showLabels": {
+        "name": "showLabels",
+        "description": "Show label names next to regions",
+        "type": ["true", "false"],
+        "required": false,
+        "default": true
+      },
+      "gatherBy": {
+        "name": "gatherBy",
+        "description": "Import only: header used to split SEG-Y files into tasks (auto, none, ffid, cdp, inline, ...)",
+        "type": "string",
+        "required": false,
+        "default": "auto"
+      },
+      "tracesPerTask": {
+        "name": "tracesPerTask",
+        "description": "Import only: maximum number of traces per task",
+        "type": "number",
+        "required": false,
+        "default": 480
+      },
+      "filesPerTask": {
+        "name": "filesPerTask",
+        "description": "Directory import only: consecutive YYMMDDHHMMSS.SGY files stitched into one task",
+        "type": "number",
+        "required": false,
+        "default": 1
+      },
+      "filterType": {
+        "name": "filterType",
+        "description": "Default trace filter applied to all traces (annotators can change it in the Filters panel)",
+        "type": ["none", "lowpass", "highpass", "bandpass"],
+        "required": false,
+        "default": "none"
+      },
+      "lowCut": {
+        "name": "lowCut",
+        "description": "High-pass corner in Hz (highpass, bandpass)",
+        "type": "number",
+        "required": false,
+        "default": 1
+      },
+      "highCut": {
+        "name": "highCut",
+        "description": "Low-pass corner in Hz (lowpass, bandpass)",
+        "type": "number",
+        "required": false,
+        "default": 40
+      },
+      "filterOrder": {
+        "name": "filterOrder",
+        "description": "Butterworth filter order",
+        "type": "number",
+        "required": false,
+        "default": 4
+      },
+      "zeroPhase": {
+        "name": "zeroPhase",
+        "description": "Filter forward and backward so arrivals are not shifted in time",
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      "notch": {
+        "name": "notch",
+        "description": "Power-line notch filter: 0 (off), 50 or 60 Hz",
+        "type": ["0", "50", "60"],
+        "required": false,
+        "default": "50"
+      },
+      "harmonics": {
+        "name": "harmonics",
+        "description": "Also notch the harmonics of the line frequency, up to the Nyquist frequency",
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      "detrend": {
+        "name": "detrend",
+        "description": "Remove the mean or a linear trend from each trace",
+        "type": ["none", "demean", "linear"],
+        "required": false,
+        "default": "none"
+      }
+    }
+  },
+  "SeismicLabels": {
+    "name": "SeismicLabels",
+    "description": "Labels for seismic data shown by the Seismic tag: picks, horizons and boxes.",
+    "attrs": {
+      "name": {
+        "name": "name",
+        "description": "Name of the element",
+        "type": "string",
+        "required": true
+      },
+      "toname": {
+        "name": "toname",
+        "description": "Name of the Seismic element to label",
+        "type": "string",
+        "required": true
+      },
+      "tool": {
+        "name": "tool",
+        "description": "Drawing tool used by labels of this group",
+        "type": ["pick", "horizon", "box", "any"],
+        "required": false,
+        "default": "any"
+      },
+      "choice": {
+        "name": "choice",
+        "description": "Configure whether you can select one or multiple labels",
+        "type": ["single", "multiple"],
+        "required": false,
+        "default": "single"
+      },
+      "maxUsages": {
+        "name": "maxUsages",
+        "description": "Maximum number of times a label can be used per task",
+        "type": "number",
+        "required": false
+      },
+      "showInline": {
+        "name": "showInline",
+        "description": "Show labels in the same visual line",
+        "type": ["true", "false"],
+        "required": false,
+        "default": true
+      }
+    }
   }
 }

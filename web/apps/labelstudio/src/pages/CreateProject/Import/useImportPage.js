@@ -15,6 +15,8 @@ export const useImportPage = (project, _sample) => {
   // tasks | ts — choice made, all good, this cannot be undone
   const [csvHandling, setCsvHandling] = React.useState(); // undefined | choose | tasks | ts
   const uploadDisabled = csvHandling === "choose";
+  // SEG-Y fork: scanned server directory waiting to be imported ({path, files_per_task, preview})
+  const [segyDirectory, setSegyDirectory] = React.useState(null);
   const api = useAPI();
 
   // don't use columns from csv if we'll not use it as csv
@@ -22,6 +24,21 @@ export const useImportPage = (project, _sample) => {
 
   const finishUpload = async () => {
     setUploadingStatus(true);
+    if (segyDirectory) {
+      const result = await api.callApi("segyImportDirectory", {
+        params: { pk: project.id },
+        body: { path: segyDirectory.path, files_per_task: segyDirectory.files_per_task, commit: true },
+      });
+      if (!result || result.$meta?.ok === false) {
+        setUploadingStatus(false);
+        return null;
+      }
+      setSegyDirectory(null);
+      if (!fileIds.length) {
+        setUploadingStatus(false);
+        return result;
+      }
+    }
     const imported = await api.callApi("reimportFiles", {
       params: {
         pk: project.id,
@@ -60,6 +77,8 @@ export const useImportPage = (project, _sample) => {
     setCsvHandling,
     onFileListUpdate: setFileIds,
     dontCommitToProject: true,
+    segyDirectory,
+    setSegyDirectory,
   };
 
   return { columns, uploading, uploadDisabled, finishUpload, fileIds, pageProps, uploadSample };

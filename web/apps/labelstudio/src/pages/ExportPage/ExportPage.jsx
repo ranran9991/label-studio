@@ -12,6 +12,7 @@ import {
 import { Form, Input } from "../../components/Form";
 import { Space } from "../../components/Space/Space";
 import { useAPI } from "../../providers/ApiProvider";
+import { useProject } from "../../providers/ProjectProvider";
 import { useFixedLocation, useParams } from "../../providers/RoutesProvider";
 import { cn } from "../../utils/bem";
 import { isDefined, copyText } from "../../utils/helpers";
@@ -47,6 +48,8 @@ export const ExportPage = () => {
   const location = useFixedLocation();
   const pageParams = useParams();
   const api = useAPI();
+  const { project } = useProject();
+  const hasSeismic = /<Seismic[\s>/]/i.test(project?.label_config ?? "");
 
   const [_previousExports, setPreviousExports] = useState([]);
   const [downloading, setDownloading] = useState(false);
@@ -195,6 +198,16 @@ export const ExportPage = () => {
               </a>
             </div>
             <div className={cn("export-page").elem("actions").toClassName()}>
+              {hasSeismic && (
+                <a
+                  style={{ marginRight: 16 }}
+                  href={`/api/segy/projects/${pageParams.id}/picks.csv`}
+                  download
+                  title="One row per picked trace: picks, horizons and boxes with absolute trace indices"
+                >
+                  Seismic picks (CSV)
+                </a>
+              )}
               <Button className="w-[135px]" onClick={proceedExport} waiting={downloading} aria-label="Export data">
                 Export
               </Button>

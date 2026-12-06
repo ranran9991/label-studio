@@ -1,0 +1,29 @@
+title: Seismic Event & Noise Annotation (SEG-Y)
+type: community
+group: Seismic
+order: 3
+image: /static/templates/seismic-events.png
+details: |
+  <h1>Outline events, noise trains and artifacts on SEG-Y data</h1>
+  <dl>
+    <dt>How to label</dt>
+    <dd>Select a label and drag a box over a trace range and time window. Boxes can be moved and resized.</dd>
+    <dt>Industry Applications</dt>
+    <dd>ground roll and noise attenuation training data, multiples identification, processing QC, segmentation</dd>
+    <dt>Domain Terminology</dt>
+    <dd>SEG-Y, SEGY, ground roll, multiples, diffraction, air wave, swell noise, seismic QC</dd>
+  </dl>
+config: |
+  <View>
+    <Header value="$segy_file · $gather"/>
+    <Seismic name="seismic" value="$seismic" display="density" colormap="seismic"
+             normalize="global" agc="0" clip="98" height="560"/>
+    <SeismicLabels name="events" toName="seismic" tool="box">
+      <Label value="Ground roll" background="#fa8c16"/>
+      <Label value="Multiple" background="#722ed1"/>
+      <Label value="Diffraction" background="#13c2c2"/>
+      <Label value="Air wave" background="#eb2f96"/>
+      <Label value="Swell / random noise" background="#a0d911"/>
+    </SeismicLabels>
+    <TextArea name="notes" toName="seismic" placeholder="Notes" rows="2" maxSubmissions="1"/>
+  </View>

@@ -36,6 +36,7 @@ _DATA_TYPES = {
     'ParagraphLabels': [str, list],
     'RectangleLabels': [str, list],
     'TimeSeriesLabels': [str, list],
+    'Seismic': [str, dict],
     'Taxonomy': [str, list, type(None)],
     'Ranker': [list, str],
 }
