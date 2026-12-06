@@ -1,0 +1,30 @@
+title: Earthquake Phase Picking (SEG-Y)
+type: community
+group: Seismic
+order: 2
+image: /static/templates/seismic-phase-picking.png
+details: |
+  <h1>Pick P and S arrivals on seismic waveforms</h1>
+  <dl>
+    <dt>How to label</dt>
+    <dd>Select a phase and click on a trace to place a pick (snapped to the strongest energy onset).
+    Drag picks to adjust them. Waveforms are shown with time running left to right.</dd>
+    <dt>Industry Applications</dt>
+    <dd>earthquake detection, microseismic monitoring, catalog building, training data for phase pickers</dd>
+    <dt>Associated Models</dt>
+    <dd>PhaseNet, EQTransformer, GPD, STA/LTA</dd>
+    <dt>Domain Terminology</dt>
+    <dd>SEG-Y, SEGY, seismogram, P wave, S wave, arrival time, onset, phase picking, seismology</dd>
+  </dl>
+config: |
+  <View>
+    <Header value="$segy_file · $gather"/>
+    <Seismic name="seismic" value="$seismic"
+             orientation="horizontal" display="wiggle" normalize="trace" timeUnit="s"
+             snap="energy" snapWindow="40" height="520"/>
+    <SeismicLabels name="phases" toName="seismic" tool="pick">
+      <Label value="P" background="#1677ff" hotkey="p"/>
+      <Label value="S" background="#ff4d4f" hotkey="s"/>
+      <Label value="Noise burst" background="#8c8c8c"/>
+    </SeismicLabels>
+  </View>

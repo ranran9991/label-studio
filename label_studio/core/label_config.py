@@ -377,6 +377,13 @@ def generate_sample_task_without_check(label_config, mode='upload', secure_mode=
             # remove unused "images[{{idx}}].url"
             task.pop(value, None)
 
+    # SEG-Y imports add gather metadata next to the trace data: provide it for previews too
+    if any(isinstance(el.tag, str) and el.tag.lower() == 'seismic' for el in xml.iter()):
+        task.setdefault('segy_file', 'sample.sgy')
+        task.setdefault('gather', 'field_record=1001')
+        task.setdefault('trace_start', 0)
+        task.setdefault('trace_count', 96)
+
     return task
 
 

@@ -496,6 +496,11 @@ class Task(TaskMixin, FsmHistoryStateModel):
         Iterates all storages per field and resolves every URI each storage
         can handle (vs. picking a single storage per field).
         """
+        # SEG-Y fork: storage references of <Seismic> fields are read server side (segy/remote.py)
+        from segy.remote import rewrite_task_data
+
+        seismic_fields = rewrite_task_data(self, task_data)
+
         if project.task_data_login and project.task_data_password:
             protected_data = {}
             for key, value in task_data.items():
@@ -515,6 +520,8 @@ class Task(TaskMixin, FsmHistoryStateModel):
         project_storage_keys = {(storage.__class__, storage.id) for storage in storage_objects}
 
         for field in task_data:
+            if field in seismic_fields:
+                continue
             prepared_filename = self.prepare_filename(task_data[field])
             if settings.CLOUD_FILE_STORAGE_ENABLED and self.is_upload_file(prepared_filename):
                 file_upload = fast_first(FileUpload.objects.filter(project=project, file=prepared_filename))

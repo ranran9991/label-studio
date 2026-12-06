@@ -79,6 +79,8 @@ const PanelModel = types
       "filter",
       "timeseries",
       "timeserieslabels",
+      "seismic",
+      "seismiclabels",
       "paragraphs",
       "paragraphlabels",
       "pdf",

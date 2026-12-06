@@ -1,0 +1,41 @@
+title: First-Break & Horizon Picking (SEG-Y)
+type: community
+group: Seismic
+order: 1
+image: /static/templates/seismic-first-break.png
+details: |
+  <h1>Pick first breaks and horizons on SEG-Y gathers</h1>
+  <dl>
+    <dt>How to import</dt>
+    <dd>Upload .sgy / .segy files directly. Each file is split into one task per gather
+    (field record / CDP / inline, auto-detected; see <code>gatherBy</code> and <code>tracesPerTask</code>).</dd>
+    <dt>How to label</dt>
+    <dd>Select a label, then drag across traces to draw a horizon (one pick per trace, snapped to the nearest peak).
+    Drag again over a selected horizon to correct it, Alt+drag to erase picks. Scroll to pan, Ctrl+scroll to zoom,
+    +/- to change gain.</dd>
+    <dt>Industry Applications</dt>
+    <dd>refraction statics, near-surface velocity models, seismic processing QC, horizon interpretation</dd>
+    <dt>Domain Terminology</dt>
+    <dd>SEG-Y, SEGY, SGY, shot gather, first arrival, first break, FB picking, refraction, horizon, seismic interpretation</dd>
+  </dl>
+config: |
+  <View>
+    <Header value="$segy_file · $gather"/>
+    <Seismic name="seismic" value="$seismic"
+             gatherBy="auto" tracesPerTask="480"
+             display="auto" colormap="gray" normalize="trace"
+             snap="peak" snapWindow="12" height="560"/>
+    <SeismicLabels name="horizons" toName="seismic" tool="horizon">
+      <Label value="First break" background="#ff4d4f"/>
+      <Label value="Reflector" background="#1677ff"/>
+    </SeismicLabels>
+    <SeismicLabels name="traces" toName="seismic" tool="box">
+      <Label value="Bad trace" background="#faad14"/>
+      <Label value="Noise" background="#a0d911"/>
+    </SeismicLabels>
+    <Choices name="quality" toName="seismic" choice="single" showInline="true">
+      <Choice value="Good gather"/>
+      <Choice value="Usable"/>
+      <Choice value="Unusable"/>
+    </Choices>
+  </View>

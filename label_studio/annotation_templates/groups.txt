@@ -6,6 +6,7 @@ Chat
 Ranking & Scoring
 Structured Data Parsing
 Time Series Analysis
+Seismic
 Videos
 Generative AI
 Community Contributions

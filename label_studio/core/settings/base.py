@@ -263,6 +263,7 @@ INSTALLED_APPS = [
     'ml_model_providers',
     'jwt_auth',
     'session_policy',
+    'segy',
 ]
 
 MIDDLEWARE = [
@@ -679,6 +680,8 @@ SUPPORTED_EXTENSIONS = set(
         '.webm',
         '.webp',
         '.pdf',
+        '.sgy',
+        '.segy',
     ]
 )
 
@@ -723,6 +726,12 @@ EMAIL_BACKEND = get_env('EMAIL_BACKEND', 'django.core.mail.backends.dummy.EmailB
 ENABLE_LOCAL_FILES_STORAGE = get_bool_env('ENABLE_LOCAL_FILES_STORAGE', default=True)
 LOCAL_FILES_SERVING_ENABLED = get_bool_env('LOCAL_FILES_SERVING_ENABLED', default=False)
 LOCAL_FILES_DOCUMENT_ROOT = get_env('LOCAL_FILES_DOCUMENT_ROOT', default=os.path.abspath(os.sep))
+# SEG-Y fork: server folder under which directories of sequential SEG-Y files may be imported
+SEGY_DIRECTORY_ROOT = get_env('SEGY_DIRECTORY_ROOT', default=None)
+# SEG-Y fork: local cache of SEG-Y files read from cloud storage (default: <data dir>/segy_cache)
+SEGY_CACHE_DIR = get_env('SEGY_CACHE_DIR', default=None)
+SEGY_CACHE_MAX_GB = float(get_env('SEGY_CACHE_MAX_GB', default=20))
+SEGY_CACHE_TTL_HOURS = float(get_env('SEGY_CACHE_TTL_HOURS', default=24))
 
 SYNC_ON_TARGET_STORAGE_CREATION = get_bool_env('SYNC_ON_TARGET_STORAGE_CREATION', default=True)
 

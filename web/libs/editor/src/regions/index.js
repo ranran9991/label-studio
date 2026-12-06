@@ -14,6 +14,7 @@ import { EllipseRegionModel, HtxEllipse } from "./EllipseRegion";
 import { HtxTextAreaRegion, TextAreaRegionModel } from "./TextAreaRegion";
 import { RichTextRegionModel } from "./RichTextRegion";
 import { TimelineRegionModel } from "./TimelineRegion";
+import { SeismicRegionModel } from "./SeismicRegion";
 import { VideoRectangleRegionModel } from "./VideoRectangleRegion";
 import { VideoVectorRegionModel } from "./VideoVectorRegion";
 import { ClassificationArea } from "./Area";
@@ -32,6 +33,7 @@ const AllRegionsType = types.union(
   RichTextRegionModel,
   TimeSeriesRegionModel,
   TimelineRegionModel,
+  SeismicRegionModel,
   ParagraphsRegionModel,
   VideoRectangleRegionModel,
   VideoVectorRegionModel,
@@ -63,6 +65,7 @@ export {
   RectRegionModel,
   TextAreaRegionModel,
   TimelineRegionModel,
+  SeismicRegionModel,
   VideoRectangleRegionModel,
   VideoVectorRegionModel,
 };
